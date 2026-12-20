@@ -4,6 +4,13 @@ A festive browser game where you run a Christmas-tree decorating shop. Customers
 
 It runs in any modern web browser with **no install, no plugins and no sign-up**. Open the page and play, on a computer, tablet or phone.
 
+**▶️ Play now: [me-sunshine.github.io/deck-the-tree](https://me-sunshine.github.io/deck-the-tree/)**
+
+[![Tests](https://github.com/me-sunshine/deck-the-tree/actions/workflows/tests.yml/badge.svg)](https://github.com/me-sunshine/deck-the-tree/actions/workflows/tests.yml)
+![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+![Plain HTML, CSS and JavaScript](https://img.shields.io/badge/built%20with-HTML%20%7C%20CSS%20%7C%20JavaScript-orange)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 ![Gameplay: a customer order next to a decorated tree](docs/screenshots/gameplay.png)
 
 ---
@@ -34,7 +41,7 @@ It runs in any modern web browser with **no install, no plugins and no sign-up**
 
 | Option | How |
 | --- | --- |
-| **Online** | Once GitHub Pages is switched on (see [below](#-put-it-online-with-github-pages)), the game is at `https://<your-github-username>.github.io/deck-the-tree/` |
+| **Online** | **https://me-sunshine.github.io/deck-the-tree/** (works once GitHub Pages is switched on; see [below](#-put-it-online-with-github-pages)) |
 | **On your computer** | Download this repository and double-click `index.html`. That's it. |
 
 ---
@@ -185,7 +192,7 @@ The clock pauses automatically if you switch to another browser tab.
 **Option 2: with Git and a local web server** (only needed if you want to change the code)
 
 ```bash
-git clone https://github.com/<your-github-username>/deck-the-tree.git
+git clone https://github.com/me-sunshine/deck-the-tree.git
 ```
 
 ```bash
@@ -207,7 +214,7 @@ Free hosting, so anyone can play from a link:
 1. On GitHub, open the repository and go to **Settings → Pages**.
 2. Under **Build and deployment → Source**, choose **Deploy from a branch**.
 3. Pick the **`main`** branch and the **`/ (root)`** folder, then press **Save**.
-4. After a minute or two, the game is live at `https://<your-github-username>.github.io/deck-the-tree/`.
+4. After a minute or two, the game is live at `https://me-sunshine.github.io/deck-the-tree/`.
 
 ---
 
