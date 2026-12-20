@@ -386,3 +386,52 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   .palette-grid { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); }
   #tree { max-height: 60vh; }
 }
+
+/* ---------- Music & sound settings ---------- */
+.settings {
+  border: 2px solid #eef2f6;
+  border-radius: 16px;
+  padding: 10px 14px 12px;
+  margin: 14px 0 0;
+  text-align: left;
+}
+.settings legend { font-weight: 700; padding: 0 6px; color: var(--ink); }
+.track-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px 10px;
+  border: 2px solid #e3e9ef;
+  border-radius: 12px;
+  background: #f7f9fb;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.track:hover { border-color: var(--gold); }
+.track input { position: absolute; opacity: 0; pointer-events: none; }
+.track-title { font-weight: 700; font-size: 0.9rem; color: var(--ink); }
+.track-credit { font-size: 0.72rem; color: var(--muted); line-height: 1.25; }
+.track:has(input:checked) { border-color: var(--green); background: #e6f6ec; }
+.track:has(input:checked) .track-title::after { content: " ✓"; color: var(--green); }
+.track:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 3.2em;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.slider output { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.slider input[type="range"] { width: 100%; accent-color: var(--red); height: 28px; cursor: pointer; }
+
+@media (max-width: 480px) {
+  .track-list { grid-template-columns: minmax(0, 1fr); }
+  .slider { grid-template-columns: minmax(0, 1fr) 3em; }
+  .slider input[type="range"] { grid-column: 1 / -1; grid-row: 2; }
+}
