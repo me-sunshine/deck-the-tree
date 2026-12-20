@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deck the Tree: Holiday Orders</title>
+  <meta name="description" content="A festive browser game: decorate Christmas trees to match your customers' orders and score points." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <header class="hud">
+    <h1 class="logo">🎄 Deck the Tree</h1>
+    <div class="stats" id="stats" aria-live="polite">
+      <div class="stat"><span class="stat-label">Score</span><span class="stat-value" id="stat-score">0</span></div>
+      <div class="stat"><span class="stat-label">Day</span><span class="stat-value" id="stat-day">1</span></div>
+      <div class="stat"><span class="stat-label">Customer</span><span class="stat-value" id="stat-customer">1/5</span></div>
+      <div class="stat"><span class="stat-label">Lives</span><span class="stat-value" id="stat-lives">❤️❤️❤️</span></div>
+      <div class="stat"><span class="stat-label">Streak</span><span class="stat-value" id="stat-streak">–</span></div>
+    </div>
+    <div class="hud-buttons">
+      <button class="icon-btn" id="btn-lights" title="Toggle tree lights" aria-label="Toggle tree lights" aria-pressed="true">💡</button>
+      <button class="icon-btn" id="btn-sound" title="Toggle sound" aria-label="Toggle sound">🔊</button>
+      <button class="icon-btn" id="btn-menu" title="Pause / menu" aria-label="Pause and open menu">☰</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel palette" aria-labelledby="palette-title">
+      <h2 id="palette-title">Decorations</h2>
+      <p class="hint">Drag onto the tree, or <strong>tap</strong> to place automatically.</p>
+      <div id="palette-groups"></div>
+    </aside>
+
+    <section class="stage" aria-label="Christmas tree">
+      <svg id="tree" viewBox="0 0 400 520" role="img" aria-label="Your Christmas tree">
+        <defs>
+          <linearGradient id="g-tree" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#2f9e5a" />
+            <stop offset="1" stop-color="#145c34" />
+          </linearGradient>
+          <linearGradient id="g-trunk" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#7a4a22" />
+            <stop offset="1" stop-color="#4e2e13" />
+          </linearGradient>
+        </defs>
+        <g id="tree-art">
+          <ellipse cx="200" cy="478" rx="185" ry="26" fill="#eef5fb" />
+          <ellipse cx="200" cy="474" rx="150" ry="16" fill="#ffffff" />
+          <rect x="182" y="405" width="36" height="62" rx="4" fill="url(#g-trunk)" />
+          <path d="M200 215 L58 420 Q78 432 98 420 Q118 432 138 420 Q158 432 179 420 Q200 432 221 420 Q242 432 262 420 Q282 432 302 420 Q322 432 342 420 Z" fill="url(#g-tree)" stroke="#0f4a29" stroke-width="2" stroke-linejoin="round" />
+          <path d="M200 115 L92 290 Q110 301 128 290 Q146 301 164 290 Q182 301 200 290 Q218 301 236 290 Q254 301 272 290 Q290 301 308 290 Z" fill="url(#g-tree)" stroke="#0f4a29" stroke-width="2" stroke-linejoin="round" />
+          <path d="M200 58 L128 175 Q146 186 164 175 Q182 186 200 175 Q218 186 236 175 Q254 186 272 175 Z" fill="url(#g-tree)" stroke="#0f4a29" stroke-width="2" stroke-linejoin="round" />
+        </g>
+        <g id="zone-hints">
+          <circle class="zone zone-top" cx="200" cy="46" r="32" />
+          <rect class="zone zone-under" x="62" y="436" width="276" height="62" rx="14" />
+          <path class="zone zone-tree" d="M200 58 L128 175 L160 175 L92 290 L130 290 L58 420 L342 420 L270 290 L308 290 L240 175 L272 175 Z" />
+        </g>
+        <g id="lights"></g>
+        <g id="items-layer"></g>
+      </svg>
+      <div class="stage-actions">
+        <button class="btn" id="btn-undo" title="Undo (Ctrl+Z)">↶ Undo</button>
+        <button class="btn" id="btn-clear">🧹 Clear tree</button>
+        <button class="btn" id="btn-snapshot">📸 Save picture</button>
+      </div>
+    </section>
+
+    <aside class="panel order-panel" id="order-panel" aria-live="polite"></aside>
+  </main>
+
+  <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+    <div class="overlay-card" id="overlay-card"></div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/decorations.js"></script>
+  <script src="js/orders.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

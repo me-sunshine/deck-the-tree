@@ -1,0 +1,11 @@
+{
+  "name": "deck-the-tree",
+  "version": "1.0.0",
+  "description": "A festive browser game: decorate Christmas trees to match customer orders and score points.",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "npx --yes serve ."
+  },
+  "license": "MIT"
+}
