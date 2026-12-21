@@ -147,10 +147,12 @@ Before you start, the **main menu** lets you set up the sound:
 | **Sound effects volume** | 0–100% slider (default 70%) for the place, remove, success and timer sounds |
 
 - Picking a song plays it straight away, so you can hear it before you start. It then loops through the whole game.
-- You can change any of these mid-game: press **☰** (or `Esc`) to pause. The settings are on the pause menu and the clock stays stopped while you choose.
+- You can change any of these mid-game: press the **🎵** button in the top bar (they're also on the **☰** pause menu). The clock stays stopped while you choose.
 - The **🔊** button in the top bar mutes or unmutes everything at once.
 - Your choices are remembered by the browser for next time.
 - Music stops while the browser tab is hidden and carries on when you come back.
+
+> **Don't see the music settings?** Your browser may still have an older copy of the game saved. Refresh the page (on a computer, `Ctrl + Shift + R`, or `⌘ + Shift + R` on a Mac). From version 1.1.0, updates load fresh automatically.
 
 ### Where the music comes from (licence)
 
@@ -178,7 +180,7 @@ The game **doesn't use any recordings**. The melodies are written out note by no
 | Pause / menu | `Esc` or **☰** | **☰** |
 | Lights on/off | **💡** | **💡** |
 | Mute / unmute all sound and music | **🔊** | **🔊** |
-| Choose music, set volumes | Main menu, or **☰** / `Esc` to pause | Main menu, or **☰** |
+| Choose music, set volumes | Main menu, or the **🎵** button at any time | Main menu, or **🎵** |
 | Save a picture of your tree | **📸 Save picture** | Same |
 
 The clock pauses automatically if you switch to another browser tab.
