@@ -692,7 +692,13 @@
   // ---------------------------------------------------------------------------
   // Music & sound settings (shown on the main menu and the pause menu)
   // ---------------------------------------------------------------------------
-  function settingsHtml() {
+  /** True when the loaded audio.js has music support (guards against stale cached files). */
+  function hasMusic() {
+    return typeof A.getMusic === 'function' && typeof A.songs === 'function';
+  }
+
+  function settingsHtml(withLegend = true) {
+    if (!hasMusic()) return '';
     const current = A.getMusic();
     const options = [{ id: 'off', title: 'No music', credit: 'Peace and quiet' }].concat(A.songs());
     const slider = (id, label, value) =>
@@ -701,7 +707,7 @@
       `<output id="${id}-out" for="${id}">${value}%</output></label>`;
     return `
       <fieldset class="settings">
-        <legend>🎵 Music &amp; sound</legend>
+        ${withLegend ? '<legend>🎵 Music &amp; sound</legend>' : ''}
         <div class="track-list" role="radiogroup" aria-label="Background music">
           ${options
             .map(
@@ -718,6 +724,7 @@
   }
 
   function bindSettings() {
+    if (!hasMusic()) return;
     // Touching any setting un-mutes the game, so the player hears the change.
     const unmute = () => {
       if (!A.isEnabled()) {
@@ -902,6 +909,36 @@
     );
   }
 
+  /** The 🎵 button: music & sound settings at any time (pauses the clock). */
+  function showMusicSettings() {
+    if (!hasMusic()) {
+      toast('Please refresh the page to load the music settings');
+      return;
+    }
+    if (!overlay.classList.contains('hidden')) {
+      // Already on a menu: the main and pause menus include the settings.
+      const panel = overlayCard.querySelector('.settings');
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const wasPlaying = state.mode === 'orders';
+    if (wasPlaying) pause();
+    showOverlay(
+      `<div class="big-avatar" aria-hidden="true">🎵</div>
+       <h2 id="overlay-title">Music &amp; sound</h2>
+       ${wasPlaying ? '<p>The clock is stopped while you choose.</p>' : ''}
+       ${settingsHtml(false)}
+       <div class="actions"><button class="btn primary big" id="s-done">${wasPlaying ? '▶ Back to the game' : 'Done'}</button></div>`,
+      () => {
+        bindSettings();
+        bind('#s-done', () => {
+          hideOverlay();
+          if (wasPlaying) resume();
+        });
+      }
+    );
+  }
+
   function showPauseMenu() {
     if (state.mode === 'menu') return;
     if (!overlay.classList.contains('hidden')) return;
@@ -1065,6 +1102,7 @@
     $('#btn-clear').addEventListener('click', clearTree);
     $('#btn-snapshot').addEventListener('click', snapshot);
     $('#btn-menu').addEventListener('click', showPauseMenu);
+    $('#btn-music').addEventListener('click', showMusicSettings);
     $('#btn-sound').addEventListener('click', () => {
       A.setEnabled(!A.isEnabled());
       updateHud();
@@ -1081,6 +1119,7 @@
       else if (e.key === 'Escape') {
         if (overlay.classList.contains('hidden')) showPauseMenu();
         else if (state.paused && overlayCard.querySelector('#p-resume')) { hideOverlay(); resume(); }
+        else if (overlayCard.querySelector('#s-done')) overlayCard.querySelector('#s-done').click();
       } else if (e.key === 'Enter' && e.shiftKey && state.mode === 'orders' && canEdit()) serveOrder(false);
     });
 
