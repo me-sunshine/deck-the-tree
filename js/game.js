@@ -689,6 +689,67 @@
     if (el) el.addEventListener('click', fn);
   }
 
+  // ---------------------------------------------------------------------------
+  // Music & sound settings (shown on the main menu and the pause menu)
+  // ---------------------------------------------------------------------------
+  function settingsHtml() {
+    const current = A.getMusic();
+    const options = [{ id: 'off', title: 'No music', credit: 'Peace and quiet' }].concat(A.songs());
+    const slider = (id, label, value) =>
+      `<label class="slider" for="${id}"><span>${label}</span>` +
+      `<input type="range" id="${id}" min="0" max="100" step="5" value="${value}" />` +
+      `<output id="${id}-out" for="${id}">${value}%</output></label>`;
+    return `
+      <fieldset class="settings">
+        <legend>🎵 Music &amp; sound</legend>
+        <div class="track-list" role="radiogroup" aria-label="Background music">
+          ${options
+            .map(
+              (o) =>
+                `<label class="track"><input type="radio" name="music-track" value="${escapeHtml(o.id)}" ${o.id === current ? 'checked' : ''} />` +
+                `<span class="track-title">${o.id === 'off' ? '🔇' : '🎶'} ${escapeHtml(o.title)}</span>` +
+                `<span class="track-credit">${escapeHtml(o.credit)}</span></label>`
+            )
+            .join('')}
+        </div>
+        ${slider('vol-music', '🎵 Music volume', A.getMusicVolume())}
+        ${slider('vol-sfx', '🔔 Sound effects volume', A.getSfxVolume())}
+      </fieldset>`;
+  }
+
+  function bindSettings() {
+    // Touching any setting un-mutes the game, so the player hears the change.
+    const unmute = () => {
+      if (!A.isEnabled()) {
+        A.setEnabled(true);
+        updateHud();
+      }
+    };
+    overlayCard.querySelectorAll('input[name="music-track"]').forEach((radio) =>
+      radio.addEventListener('change', () => {
+        unmute();
+        A.setMusic(radio.value);
+      })
+    );
+    const music = overlayCard.querySelector('#vol-music');
+    const sfx = overlayCard.querySelector('#vol-sfx');
+    if (music) {
+      music.addEventListener('input', () => {
+        unmute();
+        A.setMusicVolume(music.value);
+        overlayCard.querySelector('#vol-music-out').textContent = music.value + '%';
+      });
+    }
+    if (sfx) {
+      sfx.addEventListener('input', () => {
+        unmute();
+        A.setSfxVolume(sfx.value);
+        overlayCard.querySelector('#vol-sfx-out').textContent = sfx.value + '%';
+      });
+      sfx.addEventListener('change', () => A.place()); // sample of the new level
+    }
+  }
+
   function showMainMenu() {
     stopTimer();
     state.mode = 'menu';
@@ -704,6 +765,7 @@
        <h2 class="title-big" id="overlay-title">Deck the Tree</h2>
        <div class="title-sub">Holiday Orders</div>
        <p>Customers line up with very particular wishes for their Christmas trees. Decorate each tree to match the order before time runs out!</p>
+       ${settingsHtml()}
        <div class="actions">
          <button class="btn primary big" id="m-play">🎅 Play Holiday Orders</button>
          <button class="btn green big" id="m-free">🎨 Free Play (no score)</button>
@@ -711,6 +773,7 @@
        </div>
        ${high ? `<div class="high-score">🏆 High score: ${high.toLocaleString()}</div>` : ''}`,
       () => {
+        bindSettings();
         bind('#m-play', startOrdersGame);
         bind('#m-free', startFreePlay);
         bind('#m-howto', () => showHowTo(showMainMenu));
@@ -849,12 +912,14 @@
       `<div class="big-avatar" aria-hidden="true">⏸️</div>
        <h2 id="overlay-title">Paused</h2>
        <p>The customer is waiting patiently. The clock is stopped.</p>
+       ${settingsHtml()}
        <div class="actions">
          <button class="btn primary big" id="p-resume">▶ Resume</button>
          <button class="btn big" id="p-howto">📖 How to play</button>
          <button class="btn" id="p-quit">🏠 Quit to main menu</button>
        </div>`,
       () => {
+        bindSettings();
         bind('#p-resume', back);
         // The clock stays paused while reading the rules; "Got it" returns here.
         bind('#p-howto', () => showHowTo(() => { hideOverlay(); showPauseMenu(); }));

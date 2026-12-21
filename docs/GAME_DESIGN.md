@@ -170,6 +170,14 @@ Tap-to-place picks random points until it finds a valid one (500 tries for branc
 - **Result card:** reaction emoji, animated stars, and a line-by-line points breakdown.
 - **Sound** is made entirely with Web Audio oscillators, with no audio files.
 
+### Background music
+
+- There are three public-domain carols (Jingle Bells, Deck the Halls, We Wish You a Merry Christmas) or silence, chosen on the main menu before play or from the pause menu.
+- Each has its own timbre (sleigh bells, music box, warm lead), so the three choices feel distinct, plus a bass line and soft chords.
+- Music and sound effects have **separate volume sliders**, so a player can keep the music quiet but the feedback sounds clear, or the other way round. The sliders use a squared curve, so the low end isn't too loud.
+- Music is quieter than the effects by default (40% vs 70%), because the effects carry gameplay information.
+- The songs loop with a one-bar rest, and the music suspends while the tab is hidden, matching the auto-pause.
+
 ---
 
 ## 9. Possible future scoring extensions

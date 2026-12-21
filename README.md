@@ -22,6 +22,7 @@ It runs in any modern web browser with **no install, no plugins and no sign-up**
 - [Scoring](#-scoring)
 - [Days and difficulty](#-days-and-difficulty)
 - [Decorations](#-decorations)
+- [Music and sound](#-music-and-sound)
 - [Controls](#-controls)
 - [Features](#-features)
 - [Screenshots](#-screenshots)
@@ -135,6 +136,36 @@ All artwork is drawn in code as SVG, so there are no image files to load and eve
 
 ---
 
+## 🎵 Music and sound
+
+Before you start, the **main menu** lets you set up the sound:
+
+| Setting | Options |
+| --- | --- |
+| **Background music** | 🔇 No music · 🎶 **Jingle Bells** · 🎶 **Deck the Halls** · 🎶 **We Wish You a Merry Christmas** |
+| **Music volume** | 0–100% slider (default 40%) |
+| **Sound effects volume** | 0–100% slider (default 70%) for the place, remove, success and timer sounds |
+
+- Picking a song plays it straight away, so you can hear it before you start. It then loops through the whole game.
+- You can change any of these mid-game: press **☰** (or `Esc`) to pause. The settings are on the pause menu and the clock stays stopped while you choose.
+- The **🔊** button in the top bar mutes or unmutes everything at once.
+- Your choices are remembered by the browser for next time.
+- Music stops while the browser tab is hidden and carries on when you come back.
+
+### Where the music comes from (licence)
+
+All three songs are **traditional carols whose melodies are in the public domain**, so anyone may use them freely:
+
+| Song | Composer / origin | Status |
+| --- | --- | --- |
+| Jingle Bells | James Lord Pierpont, 1857 | Public domain |
+| Deck the Halls | Traditional Welsh melody | Public domain |
+| We Wish You a Merry Christmas | Traditional English carol | Public domain |
+
+The game **doesn't use any recordings**. The melodies are written out note by note in [`js/music.js`](js/music.js) and played live by the browser's Web Audio API, with a different instrument for each: bright lead and sleigh bells for Jingle Bells, a music box for Deck the Halls, and a warm, gently wavering lead for We Wish You a Merry Christmas. Each also has a bass line and soft chords. These arrangements are part of this project and covered by its MIT licence. Because there are no audio files, the music adds almost nothing to the download and works offline.
+
+---
+
 ## ⌨️ Controls
 
 | Action | Mouse / keyboard | Touch |
@@ -146,7 +177,8 @@ All artwork is drawn in code as SVG, so there are no image files to load and eve
 | Serve the order | **🎁 Serve order** button, or `Shift + Enter` | Button |
 | Pause / menu | `Esc` or **☰** | **☰** |
 | Lights on/off | **💡** | **💡** |
-| Sound on/off | **🔊** | **🔊** |
+| Mute / unmute all sound and music | **🔊** | **🔊** |
+| Choose music, set volumes | Main menu, or **☰** / `Esc` to pause | Main menu, or **☰** |
 | Save a picture of your tree | **📸 Save picture** | Same |
 
 The clock pauses automatically if you switch to another browser tab.
@@ -163,7 +195,8 @@ The clock pauses automatically if you switch to another browser tab.
 - 🎨 Free Play mode with no score
 - 📸 Save your tree as a PNG picture
 - ❄️ Falling snow, twinkling lights and gently swaying ornaments
-- 🔊 Sound effects made in code with the Web Audio API (no audio files), with a mute button
+- 🎵 A choice of 3 Christmas carols as background music (public domain) or no music, with separate volume sliders for music and sound effects
+- 🔊 All music and sound effects made in code with the Web Audio API (no audio files), with a mute button
 - 📱 Works with mouse, touch and pen, and adapts to phones, tablets and desktops
 - ♿ Keyboard-accessible buttons, screen-reader labels, and support for the "reduce motion" setting
 - 📦 **No dependencies and no build step**: plain HTML, CSS and JavaScript
@@ -228,10 +261,12 @@ deck-the-tree/
 ├── js/
 │   ├── decorations.js      # Decoration catalogue and SVG artwork
 │   ├── orders.js           # Game rules: order generator, solver, scoring (no DOM)
-│   ├── audio.js            # Sound effects made with the Web Audio API
+│   ├── music.js            # The 3 carols written out as notes and chords
+│   ├── audio.js            # Music player and sound effects (Web Audio API)
 │   └── game.js             # UI: drag & drop, timer, menus, game flow
 ├── tests/
-│   └── orders.test.js      # Unit tests for the rules (Node's built-in test runner)
+│   ├── orders.test.js      # Unit tests for the rules (Node's built-in test runner)
+│   └── music.test.js       # Unit tests for the song data
 ├── docs/
 │   ├── GAME_DESIGN.md      # Design document: scoring, difficulty, generator
 │   ├── CUSTOMIZING.md      # How to add decorations, customers and rules
@@ -253,7 +288,8 @@ The scripts are loaded in order by `index.html`. Each one adds a single global o
 | --- | --- | --- |
 | `decorations.js` | `DeckDecorations` | The list of decorations (id, name, category, colour, zone) and a `render(id)` function that returns its SVG drawing. |
 | `orders.js` | `DeckOrders` | **Pure game rules.** `generateOrder(day, rng)` builds a customer order, `evaluate(req, items)` checks one request, `solve(reqs)` proves an order can be completed, and `scoreOrder(...)` works out the points. It never touches the page, so it can be unit-tested in Node. |
-| `audio.js` | `DeckAudio` | Plays short notes with oscillators for the place, remove, success and fail sounds. |
+| `music.js` | `DeckMusic` | The three carols as note lists (`"E4:1 G4:1 …"`) and chord lists, plus `compile(song)`, which turns a song into timed melody, bass, chord and sleigh-bell events. |
+| `audio.js` | `DeckAudio` | Plays the sound effects, and runs the music player: a scheduler that queues notes a fraction of a second ahead so the music stays in time. It also handles the volume settings and the mute button. |
 | `game.js` | `DeckGame` | Draws the palette and tree, handles pointer drag & drop, keeps the list of placed decorations, runs the timer, and shows the menus and result screens. |
 
 **Placement:** the tree is three triangles in a 400 × 520 SVG coordinate space. A drop counts if the point is inside a triangle and at least 23 units from the nearest decoration. Toppers snap to the top, and presents snap to the snow line under the tree.
@@ -278,6 +314,7 @@ The tests check, among other things, that:
 - "at least", "exactly", colour, variety and "NO …" requests are evaluated correctly
 - **2,100 randomly generated orders** (300 seeds × 7 difficulty levels) can all be completed
 - scoring, speed bonus, streak multiplier, penalties and star ratings add up correctly
+- every song's notes are valid, each bar adds up to the time signature, and the melody and chords stay in step
 
 The tests also run automatically on GitHub (via **Actions**) every time code is pushed.
 
@@ -291,6 +328,7 @@ You can change a lot by editing a few lines. For example:
 - **Difficulty curve:** `difficulty(day)` in `js/orders.js`
 - **New customers:** add to the `CUSTOMERS` list in `js/orders.js`
 - **New decorations:** add an entry to `DECORATIONS` and an artwork function in `js/decorations.js`
+- **New music:** add a song to `SONGS` in `js/music.js` (notes, chords and tempo)
 
 There are step-by-step instructions in [`docs/CUSTOMIZING.md`](docs/CUSTOMIZING.md).
 
@@ -298,7 +336,7 @@ There are step-by-step instructions in [`docs/CUSTOMIZING.md`](docs/CUSTOMIZING.
 
 ## 🌐 Browser support
 
-It works in current versions of Chrome, Edge, Firefox and Safari, on desktop and on mobile (iOS and Android). It needs no plugins, extensions, Flash or downloads. Sound starts after your first click or tap, as browsers require.
+It works in current versions of Chrome, Edge, Firefox and Safari, on desktop and on mobile (iOS and Android). It needs no plugins, extensions, Flash or downloads. Music and sound start after your first click or tap, as browsers require.
 
 ---
 
@@ -315,7 +353,9 @@ It works in current versions of Chrome, Edge, Firefox and Safari, on desktop and
 
 ## 📜 Credits and licence
 
-Made with plain HTML, CSS and JavaScript. All artwork is drawn in code and all sounds are made in code, with no third-party assets.
+Made with plain HTML, CSS and JavaScript. All artwork is drawn in code and all music and sounds are made in code, with no third-party assets.
+
+The background music uses three public-domain melodies: *Jingle Bells* (James Lord Pierpont, 1857), *Deck the Halls* (traditional Welsh) and *We Wish You a Merry Christmas* (traditional English). The arrangements are original to this project.
 
 Released under the [MIT License](LICENSE): you're free to play, share, change and build on it.
 

@@ -103,6 +103,29 @@ Now orders can say "At least 2 hearts" or "NO hearts". The solver automatically 
 5. Teach `solve()` how to satisfy it, or the solver will reject every order that contains it.
 6. Add tests in `tests/orders.test.js`.
 
+## Add or change background music
+
+Songs live in `SONGS` in `js/music.js`. Only use melodies that are in the **public domain** or that you wrote yourself. Here's the shape of a song entry, with a short made-up tune:
+
+```js
+{
+  id: 'my-carol',
+  title: 'My Carol',
+  credit: 'Written by me · MIT licence',
+  bpm: 100,
+  beatsPerBar: 3,
+  instrument: 'musicbox', // 'sleigh', 'musicbox' or 'warm'
+  melody: 'C4:1 E4:1 G4:1 | A4:2 G4:1 | F4:1 E4:1 D4:1 | C4:3',
+  chords: 'C:3 F:3 G7:3 C:3',
+},
+```
+
+- **melody:** `NOTE:BEATS` separated by spaces. Notes look like `C4`, `F#4` or `Bb3` (middle C is `C4`), and `R` is a rest. A beat is one count of the time signature, so `0.5` is an eighth note in 4/4. The `|` bar lines are optional but help you check your counting.
+- **chords:** `CHORD:BEATS`, using names from `CHORDS` (add new ones there as lists of note names). They must add up to the same number of beats as the melody.
+- The song appears in the menu automatically. Run `npm test`, which checks that every bar adds up and that melody and chords line up.
+
+The menu offers whatever is in `SONGS`. (The tests expect exactly three songs, so update `tests/music.test.js` if you change how many there are.)
+
 ## Change the look
 
 - Colours, fonts and layout are all in `css/style.css`. The main colours are CSS variables at the top (`--red`, `--green`, `--gold`, …).
